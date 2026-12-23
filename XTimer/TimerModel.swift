@@ -7,10 +7,15 @@ final class TimerModel: ObservableObject {
         case ready, running, paused, finished
     }
 
+    enum MenuBarDisplay: String {
+        case countdown, rotatingHand, staticIcon
+    }
+
     private enum PreferenceKey {
         static let presets = "presetMinutes"
         static let defaultMinutes = "defaultMinutes"
         static let showsMenuBarCountdown = "showsMenuBarCountdown"
+        static let menuBarDisplay = "menuBarDisplay"
     }
 
     static let allowedMinutes = 1...120
@@ -20,14 +25,14 @@ final class TimerModel: ObservableObject {
     @Published private(set) var selectedMinutes: Int
     @Published private(set) var remainingSeconds: Int
     @Published private(set) var phase: Phase = .ready
-    @Published var showsMenuBarCountdown: Bool {
-        didSet { preferences.set(showsMenuBarCountdown, forKey: PreferenceKey.showsMenuBarCountdown) }
+    @Published var menuBarDisplay: MenuBarDisplay {
+        didSet { preferences.set(menuBarDisplay.rawValue, forKey: PreferenceKey.menuBarDisplay) }
     }
 
     private let preferences: UserDefaults
     private let onFinish: () -> Void
     private var deadline: Date?
-    private var pausedInterval: TimeInterval = 0
+    private var pausedInterval: TimeInterval?
 
     init(preferences: UserDefaults = .standard, onFinish: @escaping () -> Void) {
         let savedPresets = preferences.array(forKey: PreferenceKey.presets) as? [Int] ?? [5, 15, 25]
@@ -43,7 +48,9 @@ final class TimerModel: ObservableObject {
         self.defaultMinutes = defaultMinutes
         selectedMinutes = defaultMinutes
         remainingSeconds = defaultMinutes * 60
-        showsMenuBarCountdown = preferences.object(forKey: PreferenceKey.showsMenuBarCountdown) as? Bool ?? true
+        let savedDisplay = preferences.string(forKey: PreferenceKey.menuBarDisplay).flatMap(MenuBarDisplay.init(rawValue:))
+        let legacyShowsCountdown = preferences.object(forKey: PreferenceKey.showsMenuBarCountdown) as? Bool
+        menuBarDisplay = savedDisplay ?? (legacyShowsCountdown == false ? .staticIcon : .countdown)
     }
 
     var canSelectPreset: Bool { phase == .ready || phase == .finished }
@@ -93,16 +100,24 @@ final class TimerModel: ObservableObject {
             self.deadline = nil
             phase = .paused
         case .paused:
+            guard let pausedInterval else { return }
             deadline = now.addingTimeInterval(pausedInterval)
+            self.pausedInterval = nil
             phase = .running
         }
     }
 
     func reset() {
         deadline = nil
-        pausedInterval = 0
+        pausedInterval = nil
         phase = .ready
         remainingSeconds = selectedMinutes * 60
+    }
+
+    func elapsedTime(at now: Date = .now) -> TimeInterval {
+        guard let remaining = deadline?.timeIntervalSince(now) ?? pausedInterval else { return 0 }
+        let duration = TimeInterval(selectedMinutes * 60)
+        return max(0, min(duration, duration - remaining))
     }
 
     func refresh(at now: Date = .now) {

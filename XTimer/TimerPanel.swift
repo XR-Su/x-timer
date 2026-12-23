@@ -10,7 +10,11 @@ struct TimerSettings: View {
     @ObservedObject var model: TimerModel
 
     var body: some View {
-        Toggle("在菜单栏显示倒计时", isOn: $model.showsMenuBarCountdown)
+        Picker("计时中的菜单栏显示", selection: $model.menuBarDisplay) {
+            Text("显示倒计时").tag(TimerModel.MenuBarDisplay.countdown)
+            Text("指针转动").tag(TimerModel.MenuBarDisplay.rotatingHand)
+            Text("静态图标").tag(TimerModel.MenuBarDisplay.staticIcon)
+        }
             .frame(width: 260, alignment: .leading)
             .padding(20)
     }
@@ -41,13 +45,13 @@ struct TimerPanel: View {
         ZStack {
             timerPage
                 .frame(width: Self.width, height: Self.height)
-                .offset(x: navigation.showsPresets ? -Self.width : 0)
+                .offset(x: navigation.showsPresets ? Self.width : 0)
                 .allowsHitTesting(!navigation.showsPresets)
                 .accessibilityHidden(navigation.showsPresets)
 
             presetsPage
                 .frame(width: Self.width, height: Self.height)
-                .offset(x: navigation.showsPresets ? 0 : Self.width)
+                .offset(x: navigation.showsPresets ? 0 : -Self.width)
                 .allowsHitTesting(navigation.showsPresets)
                 .accessibilityHidden(!navigation.showsPresets)
         }
@@ -183,7 +187,7 @@ struct TimerPanel: View {
                         .font(.system(size: 14, weight: .semibold))
                         .frame(maxWidth: .infinity)
                         .accessibilityAddTraits(.isHeader)
-                    iconButton("返回计时器", symbol: "chevron.left") { navigation.showsPresets = false }
+                    iconButton("返回计时器", symbol: "chevron.right") { navigation.showsPresets = false }
                 }
 
                 HStack(spacing: 8) {

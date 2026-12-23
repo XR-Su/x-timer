@@ -1,0 +1,11 @@
+# macOS
+.DS_Store
+
+# Xcode 本地设置
+xcuserdata/
+*.xcuserstate
+
+# 构建和打包产物
+/build/
+/DerivedData/
+/dist/

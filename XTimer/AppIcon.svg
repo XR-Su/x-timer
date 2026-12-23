@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-labelledby="title">
+  <title id="title">X Timer — a fifteen-minute stopwatch</title>
+  <defs>
+    <path id="tile" d="M 342 94 H 682 C 861 94 924 157 924 336 V 676 C 924 855 861 918 682 918 H 342 C 163 918 100 855 100 676 V 336 C 100 157 163 94 342 94 Z"/>
+    <linearGradient id="background" x1="0" y1="0" x2="0.72" y2="1">
+      <stop stop-color="#262e3c"/>
+      <stop offset="0.44" stop-color="#141a24"/>
+      <stop offset="1" stop-color="#090b11"/>
+    </linearGradient>
+    <radialGradient id="light" cx="0.68" cy="0.3" r="0.67">
+      <stop stop-color="#4171bd" stop-opacity="0.21"/>
+      <stop offset="1" stop-color="#4171bd" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bezel" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#a2adc3" stop-opacity="0.36"/>
+      <stop offset="0.5" stop-color="#a2adc3" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#a2adc3" stop-opacity="0.16"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="0.62" y2="1">
+      <stop stop-color="#657b9d"/>
+      <stop offset="1" stop-color="#40516c"/>
+    </linearGradient>
+    <linearGradient id="quarter" gradientUnits="userSpaceOnUse" x1="512" y1="322" x2="745" y2="555">
+      <stop stop-color="#91c5ff"/>
+      <stop offset="1" stop-color="#397df7"/>
+    </linearGradient>
+    <linearGradient id="hand" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#dce9ff"/>
+    </linearGradient>
+  </defs>
+
+  <use href="#tile" transform="translate(0 24)" fill="#070a12" opacity="0.12"/>
+  <use href="#tile" transform="translate(0 14)" fill="#070a12" opacity="0.19"/>
+  <use href="#tile" fill="url(#background)"/>
+  <use href="#tile" fill="url(#light)"/>
+  <use href="#tile" fill="none" stroke="url(#bezel)" stroke-width="3"/>
+
+  <rect x="449" y="216" width="126" height="43" rx="21.5" fill="url(#hand)"/>
+  <circle cx="512" cy="555" r="233" fill="none" stroke="#090d16" stroke-width="53" transform="translate(0 7)" opacity="0.6"/>
+  <circle cx="512" cy="555" r="233" fill="none" stroke="url(#ring)" stroke-width="50"/>
+  <path d="M 512 322 A 233 233 0 0 1 745 555" fill="none" stroke="url(#quarter)" stroke-width="50" stroke-linecap="round"/>
+
+  <path d="M 512 555 H 645" fill="none" stroke="#090d16" stroke-width="41" stroke-linecap="round" transform="translate(0 6)" opacity="0.58"/>
+  <path d="M 533.42 534 H 645 A 21 21 0 0 1 645 576 H 533.42 A 30 30 0 1 1 533.42 534 Z" fill="url(#hand)"/>
+</svg>

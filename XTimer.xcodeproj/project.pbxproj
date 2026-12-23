@@ -47,7 +47,7 @@
 		};
 		A00000000000000000000006 = {
 			isa = PBXGroup;
-			children = (A00000000000000000000010, A00000000000000000000011, A00000000000000000000012, A00000000000000000000017, A00000000000000000000019, A0000000000000000000001A);
+			children = (A00000000000000000000010, A00000000000000000000011, A00000000000000000000012, A00000000000000000000017, A00000000000000000000019, A0000000000000000000001A, A0000000000000000000001B, A0000000000000000000001D);
 			path = XTimer;
 			sourceTree = "<group>";
 		};
@@ -134,13 +134,17 @@
 		A00000000000000000000016 = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
-			files = (A00000000000000000000018);
+			files = (A00000000000000000000018, A0000000000000000000001C, A0000000000000000000001E);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		A00000000000000000000017 = {isa = PBXFileReference; lastKnownFileType = image.icns; path = AppIcon.icns; sourceTree = "<group>"; };
 		A00000000000000000000018 = {isa = PBXBuildFile; fileRef = A00000000000000000000017; };
 		A00000000000000000000019 = {isa = PBXFileReference; lastKnownFileType = text.xml; path = AppIcon.svg; sourceTree = "<group>"; };
 		A0000000000000000000001A = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A0000000000000000000001B = {isa = PBXFileReference; lastKnownFileType = audio.aiff; path = Completion.aiff; sourceTree = "<group>"; };
+		A0000000000000000000001C = {isa = PBXBuildFile; fileRef = A0000000000000000000001B; };
+		A0000000000000000000001D = {isa = PBXFileReference; lastKnownFileType = text; path = "Completion-Credits.txt"; sourceTree = "<group>"; };
+		A0000000000000000000001E = {isa = PBXBuildFile; fileRef = A0000000000000000000001D; };
 	};
 	rootObject = A00000000000000000000001;
 }

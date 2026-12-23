@@ -1,0 +1,8 @@
+Completion.aiff is adapted from “Water sound 01.ogg” by Anasskoko.
+Source: https://commons.wikimedia.org/wiki/File:Water_sound_01.ogg
+
+The recording and this edited clip are licensed under CC BY-SA 4.0.
+License: https://creativecommons.org/licenses/by-sa/4.0/
+
+Changes: isolated one drop, filtered the clip, softened the onset and tail,
+adjusted its level, and converted it to AIFF.

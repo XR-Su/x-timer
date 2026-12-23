@@ -233,7 +233,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, UNU
         let content = UNMutableNotificationContent()
         content.title = "倒计时结束"
         content.body = "\(model.selectedMinutes) 分钟到了。"
-        content.sound = .default
+        content.sound = UNNotificationSound(named: UNNotificationSoundName(rawValue: "Completion.aiff"))
         let request = UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil)
         notifications.add(request) { error in
             if let error {

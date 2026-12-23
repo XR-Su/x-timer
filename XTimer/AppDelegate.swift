@@ -61,7 +61,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, UNU
         popover.behavior = .transient
         popover.delegate = self
         popover.appearance = NSAppearance(named: .darkAqua)
-        popover.hasFullSizeContent = true
+        if #available(macOS 14.0, *) {
+            popover.hasFullSizeContent = true
+        }
         let hostingController = NSHostingController(rootView: TimerPanel(
             model: model,
             navigation: panel,
@@ -121,7 +123,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, UNU
             popover.performClose(nil)
         } else {
             model.refresh()
-            NSApp.activate()
+            activateApplication()
             popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
             popover.contentViewController?.view.window?.makeKey()
         }
@@ -129,8 +131,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, UNU
 
     @objc private func openSettings() {
         popover.performClose(nil)
-        NSApp.activate()
+        activateApplication()
         settingsWindow.makeKeyAndOrderFront(nil)
+    }
+
+    private func activateApplication() {
+        if #available(macOS 14.0, *) {
+            NSApp.activate()
+        } else {
+            NSApp.activate(ignoringOtherApps: true)
+        }
     }
 
     private func makeSettingsWindow() -> NSWindow {

@@ -14,7 +14,7 @@ X Timer 是一款原生 macOS 菜单栏倒计时应用。点击菜单栏的计�
 
 ## 构建和安装
 
-运行需要 **macOS 14 或更新版本**，支持 Apple Silicon 和 Intel。构建需要安装 Xcode。
+运行需要 **macOS 13 或更新版本**，支持 Apple Silicon 和 Intel。构建需要安装 Xcode。
 
 用 Xcode 打开 [`XTimer.xcodeproj`](XTimer.xcodeproj)，选择 `XTimer` scheme 后运行；也可以在项目根目录执行：
 

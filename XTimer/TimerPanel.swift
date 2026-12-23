@@ -60,7 +60,7 @@ struct TimerPanel: View {
         .clipped()
         .environment(\.colorScheme, .dark)
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.22), value: navigation.showsPresets)
-        .onChange(of: navigation.showsPresets) { _, isShowing in
+        .onChange(of: navigation.showsPresets) { isShowing in
             entryFocused = isShowing
             if !isShowing {
                 entry = ""
@@ -171,8 +171,11 @@ struct TimerPanel: View {
             .disabled(!model.canSelectPreset)
             .opacity(model.canSelectPreset ? 1 : 0.62)
             .accessibilityLabel("常用时长")
-            .onChange(of: model.selectedMinutes, initial: true) { previous, minutes in
-                withAnimation(previous == minutes || navigation.showsPresets ? nil : feedbackAnimation) {
+            .onAppear {
+                scroll.scrollTo(model.selectedMinutes)
+            }
+            .onChange(of: model.selectedMinutes) { minutes in
+                withAnimation(navigation.showsPresets ? nil : feedbackAnimation) {
                     scroll.scrollTo(minutes)
                 }
             }
@@ -196,7 +199,7 @@ struct TimerPanel: View {
                         .focused($entryFocused)
                         .accessibilityLabel("自定义时长（分钟）")
                         .onSubmit(submitPreset)
-                        .onChange(of: entry) { _, _ in errorMessage = nil }
+                        .onChange(of: entry) { _ in errorMessage = nil }
                     Text("分钟")
                         .foregroundStyle(.secondary)
                     Image(systemName: "return")
@@ -233,7 +236,7 @@ struct TimerPanel: View {
                 }
                 .background(surface, in: RoundedRectangle(cornerRadius: 8))
                 .clipShape(RoundedRectangle(cornerRadius: 8))
-                .onChange(of: model.presets) { oldPresets, newPresets in
+                .onChange(of: model.presets) { [oldPresets = model.presets] newPresets in
                     if let added = newPresets.first(where: { !oldPresets.contains($0) }) {
                         withAnimation(feedbackAnimation) {
                             scroll.scrollTo(added)

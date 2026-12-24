@@ -11,14 +11,21 @@ final class TimerModel: ObservableObject {
         case countdown, rotatingHand, staticIcon
     }
 
+    enum PanelMode: String {
+        case standard, minimal
+    }
+
     private enum PreferenceKey {
         static let presets = "presetMinutes"
         static let defaultMinutes = "defaultMinutes"
         static let showsMenuBarCountdown = "showsMenuBarCountdown"
         static let menuBarDisplay = "menuBarDisplay"
+        static let panelMode = "panelMode"
     }
 
     static let allowedMinutes = 1...120
+    private static let initialPresets = [5, 15, 25]
+    private static let fallbackMinutes = 15
 
     @Published private(set) var presets: [Int]
     @Published private(set) var defaultMinutes: Int
@@ -28,6 +35,9 @@ final class TimerModel: ObservableObject {
     @Published var menuBarDisplay: MenuBarDisplay {
         didSet { preferences.set(menuBarDisplay.rawValue, forKey: PreferenceKey.menuBarDisplay) }
     }
+    @Published var panelMode: PanelMode {
+        didSet { preferences.set(panelMode.rawValue, forKey: PreferenceKey.panelMode) }
+    }
 
     private let preferences: UserDefaults
     private let onFinish: () -> Void
@@ -35,11 +45,11 @@ final class TimerModel: ObservableObject {
     private var pausedInterval: TimeInterval?
 
     init(preferences: UserDefaults = .standard, onFinish: @escaping () -> Void) {
-        let savedPresets = preferences.array(forKey: PreferenceKey.presets) as? [Int] ?? [5, 15, 25]
+        let savedPresets = preferences.array(forKey: PreferenceKey.presets) as? [Int] ?? Self.initialPresets
         let validPresets = Set(savedPresets.filter { Self.allowedMinutes.contains($0) }).sorted()
-        let presets = validPresets.isEmpty ? [5, 15, 25] : validPresets
+        let presets = validPresets.isEmpty && !savedPresets.isEmpty ? Self.initialPresets : validPresets
         let savedDefault = preferences.integer(forKey: PreferenceKey.defaultMinutes)
-        let fallback = presets.contains(15) ? 15 : presets[0]
+        let fallback = presets.contains(Self.fallbackMinutes) ? Self.fallbackMinutes : (presets.first ?? Self.fallbackMinutes)
         let defaultMinutes = presets.contains(savedDefault) ? savedDefault : fallback
 
         self.preferences = preferences
@@ -51,6 +61,7 @@ final class TimerModel: ObservableObject {
         let savedDisplay = preferences.string(forKey: PreferenceKey.menuBarDisplay).flatMap(MenuBarDisplay.init(rawValue:))
         let legacyShowsCountdown = preferences.object(forKey: PreferenceKey.showsMenuBarCountdown) as? Bool
         menuBarDisplay = savedDisplay ?? (legacyShowsCountdown == false ? .staticIcon : .countdown)
+        panelMode = preferences.string(forKey: PreferenceKey.panelMode).flatMap(PanelMode.init(rawValue:)) ?? .standard
     }
 
     var canSelectPreset: Bool { phase == .ready || phase == .finished }
@@ -67,21 +78,33 @@ final class TimerModel: ObservableObject {
 
     func addPreset(_ minutes: Int) {
         guard Self.allowedMinutes.contains(minutes), !presets.contains(minutes) else { return }
+        let wasEmpty = presets.isEmpty
         presets = (presets + [minutes]).sorted()
         preferences.set(presets, forKey: PreferenceKey.presets)
+        if wasEmpty {
+            setDefault(minutes)
+            if phase == .ready { selectPreset(minutes) }
+        }
     }
 
-    func removePreset(_ minutes: Int) {
-        guard minutes != defaultMinutes, presets.contains(minutes) else { return }
+    func removePreset(_ minutes: Int, includingDefault: Bool = false) {
+        guard presets.contains(minutes), includingDefault || minutes != defaultMinutes else { return }
         presets.removeAll { $0 == minutes }
+        if minutes == defaultMinutes {
+            saveDefault(presets.first ?? Self.fallbackMinutes)
+        }
         preferences.set(presets, forKey: PreferenceKey.presets)
         if phase == .ready, selectedMinutes == minutes {
-            selectPreset(defaultMinutes)
+            reset()
         }
     }
 
     func setDefault(_ minutes: Int) {
         guard presets.contains(minutes) else { return }
+        saveDefault(minutes)
+    }
+
+    private func saveDefault(_ minutes: Int) {
         defaultMinutes = minutes
         preferences.set(minutes, forKey: PreferenceKey.defaultMinutes)
     }
@@ -110,6 +133,9 @@ final class TimerModel: ObservableObject {
     func reset() {
         deadline = nil
         pausedInterval = nil
+        if !presets.contains(selectedMinutes) {
+            selectedMinutes = defaultMinutes
+        }
         phase = .ready
         remainingSeconds = selectedMinutes * 60
     }

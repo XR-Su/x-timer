@@ -8,6 +8,7 @@ import UserNotifications
 final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, UNUserNotificationCenterDelegate {
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private let popover = NSPopover()
+    private let minimalPopover = NSPopover()
     private let notifications = UNUserNotificationCenter.current()
     private let panel = PanelNavigation()
     private let timerImage = StopwatchIcon.image()
@@ -33,6 +34,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, UNU
         notifications.delegate = self
         installEditMenu()
         configurePopover()
+        minimalPopover.behavior = .transient
+        minimalPopover.animates = false
+        minimalPopover.delegate = self
 
         if let button = statusItem.button {
             button.target = self
@@ -113,8 +117,32 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, UNU
             let bottom = button.isFlipped ? button.bounds.maxY : button.bounds.minY
             pointerOutsideSince = nil
             menu.popUp(positioning: nil, at: NSPoint(x: button.bounds.minX, y: bottom), in: button)
+        } else if model.panelMode == .minimal {
+            toggleMinimalPopover(relativeTo: button)
         } else {
             togglePopover(relativeTo: button)
+        }
+    }
+
+    private func toggleMinimalPopover(relativeTo button: NSStatusBarButton) {
+        if minimalPopover.isShown {
+            minimalPopover.close()
+            return
+        }
+
+        model.refresh()
+        let hostingController = NSHostingController(rootView: MinimalTimerPanel(
+            model: model,
+            onStart: { [weak self] in self?.requestNotificationsIfNeeded() },
+            onClose: { [weak self] in self?.minimalPopover.close() }
+        ))
+        hostingController.sizingOptions = [.preferredContentSize]
+        minimalPopover.contentViewController = hostingController
+        activateApplication()
+        minimalPopover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+        if let window = hostingController.view.window {
+            window.makeKey()
+            window.makeFirstResponder(nil)
         }
     }
 
@@ -131,6 +159,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, UNU
 
     @objc private func openSettings() {
         popover.performClose(nil)
+        minimalPopover.close()
         activateApplication()
         settingsWindow.makeKeyAndOrderFront(nil)
     }
@@ -155,7 +184,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, UNU
     func popoverWillShow(_ notification: Notification) {
         pointerOutsideSince = nil
         pointerMonitor?.invalidate()
-        let monitor = Timer(timeInterval: 0.05, target: self, selector: #selector(checkPointer), userInfo: nil, repeats: true)
+        let monitor = Timer(
+            timeInterval: 0.05, target: self, selector: #selector(checkPointer(_:)),
+            userInfo: notification.object, repeats: true
+        )
         RunLoop.main.add(monitor, forMode: .default)
         pointerMonitor = monitor
     }
@@ -166,21 +198,30 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, UNU
     }
 
     func popoverDidClose(_ notification: Notification) {
-        panel.showsPresets = false
+        if notification.object as? NSPopover === popover {
+            panel.showsPresets = false
+        }
     }
 
-    @objc private func checkPointer() {
-        guard let window = popover.contentViewController?.view.window else { return }
+    @objc private func checkPointer(_ monitor: Timer) {
+        guard let shownPopover = monitor.userInfo as? NSPopover,
+              let window = shownPopover.contentViewController?.view.window else { return }
         if window.frame.contains(NSEvent.mouseLocation) {
             pointerOutsideSince = nil
             return
         }
 
         let now = ProcessInfo.processInfo.systemUptime
-        if let since = pointerOutsideSince {
-            if now - since >= 1 { popover.performClose(nil) }
-        } else {
+        guard let since = pointerOutsideSince else {
             pointerOutsideSince = now
+            return
+        }
+        guard now - since >= 1 else { return }
+
+        if shownPopover === minimalPopover {
+            shownPopover.close()
+        } else {
+            shownPopover.performClose(nil)
         }
     }
 
